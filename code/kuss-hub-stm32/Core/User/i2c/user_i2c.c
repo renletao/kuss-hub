@@ -20,6 +20,7 @@ static uint8_t tx_buffer[I2C_RECEIVE_BUFFER_LEN];
 static uint16_t ubReceiveIndex  = 0U;
 static uint16_t tx_buffer_index = 0U;
 static uint16_t tx_len          = 0U;
+static uint16_t tx_completed    = 0U;
 static uint8_t rx_overflow      = 0U;
 static i2c_state_t state        = IDLE;
 
@@ -37,6 +38,15 @@ __WEAK void Slave_Complete_Callback(uint8_t *rx_data, uint16_t len)
     /* Prevent unused argument(s) compilation warning */
     (void)rx_data;
     (void)len;
+}
+
+__WEAK void Slave_Read_Start_Callback(void)
+{
+}
+
+__WEAK void Slave_Read_Byte_Callback(uint16_t offset)
+{
+    (void)offset;
 }
 
 void user_i2c_init(void)
@@ -123,6 +133,14 @@ void Slave_Ready_To_Transmit_Callback(void)
     LL_I2C_TransmitData8(I2C2, data);
 }
 
+/* Only BTF (ACK) or AF (final NACK) confirms the byte, never TXE. */
+static void i2c2_byte_complete(void)
+{
+    if (tx_completed < tx_len) {
+        Slave_Read_Byte_Callback(tx_completed++);
+    }
+}
+
 /* STOP and repeated START share the same transaction boundary. */
 static void i2c2_complete_receive(void)
 {
@@ -153,6 +171,9 @@ static void i2c2_irq_handler(void)
     }
     if ((sr1 & I2C_SR1_AF) != 0U) {
         LL_I2C_ClearFlag_AF(I2C2);
+        if (state == TX_DATA) {
+            i2c2_byte_complete();
+        }
         LL_I2C_DisableIT_BUF(I2C2);
         state = IDLE;
     }
@@ -173,17 +194,24 @@ static void i2c2_irq_handler(void)
         state = IDLE;
     }
     if ((sr1 & I2C_SR1_ADDR) != 0U) {
-        /* STM32F1: read SR2 only after the response is ready / 读 SR2 释放 SCL。 */
-        uint32_t sr2 = I2C2->SR2;
+        uint32_t sr2 = I2C2->SR2; /* Clear ADDR / 读取传输方向。 */
         if ((sr2 & I2C_SR2_TRA) != 0U) {
+            /* No TXE prefetch: stretch SCL at BTF so a partial read cannot
+             * consume the next register. RXNE still needs buffer interrupts. */
+            LL_I2C_DisableIT_BUF(I2C2);
             state           = TX_DATA;
             tx_buffer_index = 0U;
+            tx_completed    = 0U;
+            if (tx_len != 0U) {
+                Slave_Read_Start_Callback();
+            }
             Slave_Ready_To_Transmit_Callback();
         } else {
             state = RX_DATA;
+            LL_I2C_EnableIT_BUF(I2C2);
         }
-        LL_I2C_EnableIT_BUF(I2C2);
-    } else if ((state == TX_DATA) && ((sr1 & I2C_SR1_TXE) != 0U)) {
+    } else if ((state == TX_DATA) && ((sr1 & I2C_SR1_BTF) != 0U)) {
+        i2c2_byte_complete();
         Slave_Ready_To_Transmit_Callback();
     }
     i2c_stop_timeout_flag = (state != IDLE) ? 1U : 0U;

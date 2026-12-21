@@ -47,7 +47,10 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
     Core/User/i2c/user_i2c.c
     Core/User/i2c/user_i2c_callback.c
+    Core/User/key/user_key.c
     Core/User/sys/pt_task.c
+    Core/User/tca9535/user_i2c1_master.c
+    Core/User/tca9535/tca9535.c
     Core/User/timer/user_timer.c
     Core/User/uid/user_uid.c
 )
@@ -56,8 +59,10 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
     Core/User/i2c
+    Core/User/key
     Core/User/pt
     Core/User/sys
+    Core/User/tca9535
     Core/User/timer
     Core/User/uid
 )

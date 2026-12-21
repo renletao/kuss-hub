@@ -35,6 +35,10 @@ extern volatile uint8_t i2c_addr_reg;
  */
 void Slave_Complete_Callback(uint8_t *rx_data, uint16_t len);
 
+/* Read address match, then each byte actually transferred (ACK or final NACK). */
+void Slave_Read_Start_Callback(void);
+void Slave_Read_Byte_Callback(uint16_t offset);
+
 /**
  * @brief I2C Timeout Handler.
  *        I2C 超时处理程序。
@@ -42,6 +46,9 @@ void Slave_Complete_Callback(uint8_t *rx_data, uint16_t len);
  *        如果检测到总线死锁/超时，则复位 I2C 外设。
  */
 void i2c_timeout_handler(void);
+
+/* PT only: apply pending outputs and confirm them; 0 requests a delayed retry. */
+uint8_t i2c_output_handler(void);
 
 #ifdef __cplusplus
 }
