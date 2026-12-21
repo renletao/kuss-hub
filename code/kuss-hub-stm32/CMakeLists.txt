@@ -45,11 +45,21 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
+    Core/User/i2c/user_i2c.c
+    Core/User/i2c/user_i2c_callback.c
+    Core/User/sys/pt_task.c
+    Core/User/timer/user_timer.c
+    Core/User/uid/user_uid.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
+    Core/User/i2c
+    Core/User/pt
+    Core/User/sys
+    Core/User/timer
+    Core/User/uid
 )
 
 # Add project symbols (macros)

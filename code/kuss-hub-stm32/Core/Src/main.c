@@ -21,6 +21,10 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "pt_task.h"
+#include "user_timer.h"
+#include "user_i2c.h"
+#include "user_uid.h"
 
 /* USER CODE END Includes */
 
@@ -93,6 +97,8 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
+  user_timer_init();
+  user_uid_init();
 
   /* USER CODE END SysInit */
 
@@ -100,6 +106,10 @@ int main(void)
   MX_GPIO_Init();
   MX_I2C2_Init();
   /* USER CODE BEGIN 2 */
+  user_i2c_init();
+  i2c2_it_enable();
+  pt_task_init();
+  pt_task_run();
 
   /* USER CODE END 2 */
 
@@ -186,6 +196,8 @@ static void MX_I2C2_Init(void)
   /* I2C2 interrupt Init */
   NVIC_SetPriority(I2C2_EV_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(),0, 0));
   NVIC_EnableIRQ(I2C2_EV_IRQn);
+  NVIC_SetPriority(I2C2_ER_IRQn, NVIC_EncodePriority(NVIC_GetPriorityGrouping(),0, 0));
+  NVIC_EnableIRQ(I2C2_ER_IRQn);
 
   /* USER CODE BEGIN I2C2_Init 1 */
 
@@ -199,7 +211,7 @@ static void MX_I2C2_Init(void)
   I2C_InitStruct.PeripheralMode = LL_I2C_MODE_I2C;
   I2C_InitStruct.ClockSpeed = 400000;
   I2C_InitStruct.DutyCycle = LL_I2C_DUTYCYCLE_2;
-  I2C_InitStruct.OwnAddress1 = 0;
+  I2C_InitStruct.OwnAddress1 = 102;
   I2C_InitStruct.TypeAcknowledge = LL_I2C_ACK;
   I2C_InitStruct.OwnAddrSize = LL_I2C_OWNADDRESS1_7BIT;
   LL_I2C_Init(I2C2, &I2C_InitStruct);
@@ -231,6 +243,12 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
+/* Reuse CubeMX timing and address settings after a peripheral reset. */
+void i2c2_reinit(void)
+{
+  LL_I2C_DeInit(I2C2);
+  MX_I2C2_Init();
+}
 
 /* USER CODE END 4 */
 
