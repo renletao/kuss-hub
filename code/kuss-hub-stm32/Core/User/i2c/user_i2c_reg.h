@@ -24,6 +24,14 @@ extern "C" {
 #define REG_LED_CTRL         (0x20U)
 #define REG_LED_STATUS       (0x21U)
 
+/* USB1..7: little-endian uint16_t, current in mA and voltage in mV. */
+#define REG_CURRENT_AVG_START  (0x30U)
+#define REG_CURRENT_AVG_END    (0x3DU)
+#define REG_VOLTAGE_START     (0x40U)
+#define REG_VOLTAGE_END       (0x4DU)
+#define REG_CURRENT_PEAK_START (0x50U)
+#define REG_CURRENT_PEAK_END   (0x5DU)
+
 /* 0xE0~0xEB: MCU unique ID / 芯片唯一标识，只读。 */
 #define REG_UID_BYTE0  (0xE0U)
 #define REG_UID_BYTE1  (0xE1U)
@@ -39,6 +47,10 @@ extern "C" {
 #define REG_UID_BYTE11 (0xEBU)
 #define REG_UID_START  REG_UID_BYTE0
 #define REG_UID_END    REG_UID_BYTE11
+
+/* Firmware upgrade / 固件升级。 */
+#define REG_IAP_UPDATE_ADDR (0xFDU)
+#define REG_IAP_INFO        (0xFEU)  /* read version and address together */
 
 /* Device information / 设备信息，只读。 */
 #define REG_SW_VER   (0xF0U)

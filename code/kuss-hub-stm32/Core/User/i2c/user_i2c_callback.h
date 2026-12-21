@@ -20,6 +20,7 @@ extern "C" {
 /* 0xE0~0xEB, 0xF0 and 0xFF: UID and device information. */
 extern volatile uint8_t uid_reg[USER_UID_LENGTH];
 extern volatile uint8_t sw_reg;
+extern volatile uint8_t iap_reset_update;
 extern volatile uint8_t i2c_addr_reg;
 
 /**

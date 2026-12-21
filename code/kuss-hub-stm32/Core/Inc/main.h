@@ -27,7 +27,11 @@ extern "C" {
 #endif
 
 /* Includes ------------------------------------------------------------------*/
+#include "stm32f1xx_ll_adc.h"
+#include "stm32f1xx_ll_tim.h"
+#include "stm32f1xx_ll_usart.h"
 #include "stm32f1xx_ll_i2c.h"
+#include "stm32f1xx_ll_iwdg.h"
 #include "stm32f1xx_ll_rcc.h"
 #include "stm32f1xx_ll_bus.h"
 #include "stm32f1xx_ll_system.h"
@@ -70,6 +74,12 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define MUX_S0_Pin LL_GPIO_PIN_0
+#define MUX_S0_GPIO_Port GPIOB
+#define MUX_S1_Pin LL_GPIO_PIN_1
+#define MUX_S1_GPIO_Port GPIOB
+#define MUX_S2_Pin LL_GPIO_PIN_2
+#define MUX_S2_GPIO_Port GPIOB
 #define KEY1_Pin LL_GPIO_PIN_8
 #define KEY1_GPIO_Port GPIOA
 #define KEY2_Pin LL_GPIO_PIN_11

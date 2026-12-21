@@ -45,6 +45,7 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
+    Core/User/adc/user_adc.c
     Core/User/i2c/user_i2c.c
     Core/User/i2c/user_i2c_callback.c
     Core/User/key/user_key.c
@@ -52,18 +53,21 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/User/tca9535/user_i2c1_master.c
     Core/User/tca9535/tca9535.c
     Core/User/timer/user_timer.c
+    Core/User/uart/user_uart.c
     Core/User/uid/user_uid.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
+    Core/User/adc
     Core/User/i2c
     Core/User/key
     Core/User/pt
     Core/User/sys
     Core/User/tca9535
     Core/User/timer
+    Core/User/uart
     Core/User/uid
 )
 
@@ -81,3 +85,11 @@ target_link_libraries(${CMAKE_PROJECT_NAME}
 
     # Add user defined libraries
 )
+
+set(LINKER_SCRIPT ${CMAKE_CURRENT_SOURCE_DIR}/STM32F103XX_FLASH.ld)
+target_link_options(${PROJECT_NAME} PRIVATE -T${LINKER_SCRIPT} -Wl,-Map=${PROJECT_NAME}.map)
+set_property(TARGET ${PROJECT_NAME} APPEND PROPERTY LINK_DEPENDS ${LINKER_SCRIPT})
+add_custom_command(OUTPUT ${PROJECT_NAME}.bin
+    COMMAND ${CMAKE_OBJCOPY} -O binary $<TARGET_FILE:${PROJECT_NAME}> ${PROJECT_NAME}.bin
+    DEPENDS ${PROJECT_NAME} VERBATIM)
+add_custom_target(app_bin ALL DEPENDS ${PROJECT_NAME}.bin)

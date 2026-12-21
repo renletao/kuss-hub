@@ -1,0 +1,16 @@
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR arm)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+
+# Prefer a complete Arm GNU distribution, then search PATH.
+file(GLOB ARM_GCC_DIRS "$ENV{HOME}/arm-gnu-toolchain-*-arm-none-eabi/bin")
+find_program(CMAKE_C_COMPILER arm-none-eabi-gcc HINTS "$ENV{ARM_GCC_BIN}" ${ARM_GCC_DIRS} REQUIRED)
+get_filename_component(ARM_BIN "${CMAKE_C_COMPILER}" DIRECTORY)
+set(CMAKE_ASM_COMPILER "${CMAKE_C_COMPILER}")
+set(CMAKE_OBJCOPY "${ARM_BIN}/arm-none-eabi-objcopy")
+set(CMAKE_EXECUTABLE_SUFFIX_C .elf)
+set(CMAKE_C_FLAGS_INIT "-mcpu=cortex-m3 -mthumb -Wall -ffunction-sections -fdata-sections")
+set(CMAKE_ASM_FLAGS_INIT "-mcpu=cortex-m3 -mthumb -x assembler-with-cpp")
+set(CMAKE_C_FLAGS_DEBUG_INIT "-O0 -g3")
+set(CMAKE_C_FLAGS_RELEASE "-Os -DNDEBUG" CACHE STRING "Release flags")
+set(CMAKE_EXE_LINKER_FLAGS_INIT "-mcpu=cortex-m3 -mthumb --specs=nano.specs -Wl,--gc-sections,--print-memory-usage")

@@ -12,8 +12,9 @@ extern "C" {
 #define TCA9535_PORT_MASK   (0x7FU)
 
 /* Call from main/PT only. Return 1 on success, 0 on failure.
- * Cold start: power and green LEDs off. Preserve outputs across MCU reset. */
+ * First init after any MCU reset: all off. Preserve outputs during bus recovery. */
 uint8_t tca9535_init(void);
+uint8_t tca9535_all_off(void);
 uint8_t tca9535_is_ready(void);
 
 /* Port numbers 1..7, or masks with bit 0 = USB1 ... bit 6 = USB7.
